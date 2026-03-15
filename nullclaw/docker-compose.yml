@@ -1,22 +1,28 @@
 services:
   nullclaw:
-    image: kadumedim/nullclaw:latest
+    image: ghcr.io/nullclaw/nullclaw:latest
     container_name: nullclaw
     ports:
       - "3002:3000"
     volumes:
       - ./data:/nullclaw-data
     environment:
-      - NULLCLAW_API_KEY=${NULLCLAW_API_KEY}
-      - NULLCLAW_PROVIDER=${NULLCLAW_PROVIDER:-openrouter}
-      - NULLCLAW_MODEL=${NULLCLAW_MODEL:-anthropic/claude-sonnet-4-20250514}
+      - NULLCLAW_API_KEY=${NULLCLAW_API_KEY:-}
+      - NULLCLAW_PROVIDER=${NULLCLAW_PROVIDER:-custom:http://llama-qwen:8080/v1}
+      - NULLCLAW_MODEL=${NULLCLAW_MODEL:-qwen3.5-4b-instruct}
       - NULLCLAW_DISCORD_TOKEN=${NULLCLAW_DISCORD_TOKEN}
       - NULLCLAW_DISCORD_CHANNEL_ID=${NULLCLAW_DISCORD_CHANNEL_ID}
       - NULLCLAW_GATEWAY_PORT=3000
       - NULLCLAW_GATEWAY_HOST=0.0.0.0
-      - NULLCLAW_ALLOW_PUBLIC_BIND=true
+      - NULLCLAW_ALLOW_PUBLIC_BIND=${NULLCLAW_ALLOW_PUBLIC_BIND:-true}
     restart: unless-stopped
+    networks:
+      - ai-internal
     deploy:
       resources:
         limits:
           memory: 512M
+
+networks:
+  ai-internal:
+    external: true
